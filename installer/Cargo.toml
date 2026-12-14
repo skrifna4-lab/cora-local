@@ -5,3 +5,6 @@ members = [
     "crates/cora-guard",
     "crates/cora-installer",
 ]
+
+[patch.crates-io]
+webview2-com-sys = { path = "crates/webview2-com-sys-patch" }
