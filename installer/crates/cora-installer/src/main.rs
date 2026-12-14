@@ -3,7 +3,9 @@
 mod installer;
 
 use cora_crypto::{verify_password, BindMode};
-use installer::{inspect_target_device, run_full_install, seal_only_cli, InstallEvent};
+use installer::{
+    inspect_target_device, resolve_install_root, run_full_install, seal_only_cli, InstallEvent,
+};
 use serde::Deserialize;
 use std::borrow::Cow;
 use std::path::PathBuf;
@@ -169,26 +171,33 @@ fn main() {
                         "close" => *control_flow = ControlFlow::Exit,
                         "pick_folder" => {
                             if let Some(folder) = rfd::FileDialog::new().pick_folder() {
-                                if let Ok(js) = serde_json::to_string(&folder.to_string_lossy().to_string()) {
-                                    let _ = webview.evaluate_script(&format!("window.onFolderPicked({js});"));
+                                if let Ok(js) =
+                                    serde_json::to_string(&folder.to_string_lossy().to_string())
+                                {
+                                    let _ = webview
+                                        .evaluate_script(&format!("window.onFolderPicked({js});"));
                                 }
                             }
                         }
                         "inspect_target" => {
-                            let dest = PathBuf::from(cmd.dest.unwrap_or_else(|| "C:\\Cora".into()));
+                            let raw_dest = PathBuf::from(cmd.dest.unwrap_or_else(|| "C:\\".into()));
+                            let resolved = resolve_install_root(&raw_dest);
                             let mode = parse_mode(cmd.mode.as_deref());
                             let p = proxy.clone();
                             std::thread::spawn(move || {
-                                let json = match inspect_target_device(&dest, mode) {
+                                let resolved_str = resolved.to_string_lossy().to_string();
+                                let json = match inspect_target_device(&resolved, mode) {
                                     Ok(info) => serde_json::json!({
                                         "ok": true,
                                         "label": info.label,
                                         "fingerprint": info.fingerprint,
-                                        "is_removable": info.is_removable
+                                        "is_removable": info.is_removable,
+                                        "resolved_dest": resolved_str
                                     }),
                                     Err(e) => serde_json::json!({
                                         "ok": false,
-                                        "error": e.to_string()
+                                        "error": e.to_string(),
+                                        "resolved_dest": resolved_str
                                     }),
                                 };
                                 let _ = p.send_event(UiMsg::InspectJson(json.to_string()));
@@ -200,12 +209,14 @@ fn main() {
                                 let _ = proxy.send_event(UiMsg::AuthFailed);
                                 return;
                             }
-                            let dest = PathBuf::from(cmd.dest.unwrap_or_else(|| "C:\\Cora".into()));
+                            let raw_dest = PathBuf::from(cmd.dest.unwrap_or_else(|| "C:\\".into()));
+                            let resolved = resolve_install_root(&raw_dest);
+                            let resolved_str = resolved.to_string_lossy().to_string();
                             let mode = parse_mode(cmd.mode.as_deref());
                             let p = proxy.clone();
                             std::thread::spawn(move || {
                                 let p_emit = p.clone();
-                                if let Err(err) = run_full_install(dest, mode, |ev| {
+                                if let Err(err) = run_full_install(resolved, mode, |ev| {
                                     let _ = p_emit.send_event(UiMsg::Install(ev));
                                 }) {
                                     let _ = p.send_event(UiMsg::Install(InstallEvent {
@@ -213,12 +224,13 @@ fn main() {
                                         stage: 1,
                                         video: "01_bienvenida.webm".into(),
                                         subtitle: String::new(),
-                                        title: "ERROR".into(),
+                                        title: "ERROR EN INSTALACION".into(),
                                         detail: err.to_string(),
                                         percent: 0.0,
-                                        speed: String::new(),
+                                        speed: "Interrumpido".into(),
                                         code_line: None,
                                         device_summary: String::new(),
+                                        resolved_dest: resolved_str,
                                     }));
                                 }
                             });

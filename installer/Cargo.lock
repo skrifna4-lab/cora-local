@@ -589,6 +589,7 @@ dependencies = [
  "tao",
  "windows-sys 0.59.0",
  "wry",
+ "zip",
 ]
 
 [[package]]

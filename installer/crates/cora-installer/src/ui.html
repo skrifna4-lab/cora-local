@@ -5,14 +5,15 @@
 <title>Instalar Cora // Cyberpunk Setup</title>
 <style>
   :root {
-    --bg: #08060f;
+    --bg: #07050d;
     --panel: #120c1f;
     --purple: #b44cff;
     --pink: #ff3b9a;
-    --cyan: #57e2ff;
-    --text: #f6efff;
-    --muted: #a792c9;
+    --cyan: #58e6ff;
+    --text: #f7f0ff;
+    --muted: #ab97cf;
     --danger: #ff3864;
+    --ok: #38ffb8;
   }
   * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
   html, body {
@@ -25,125 +26,138 @@
     width: 100%; height: 100%; padding: 2px;
     background: linear-gradient(135deg, var(--purple), var(--pink) 52%, #7c3aed);
     clip-path: polygon(24px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 24px);
+    box-shadow: 0 0 28px rgba(180,76,255,0.4);
   }
   .inner {
     position: relative; width: 100%; height: 100%;
-    background: radial-gradient(circle at 20% 25%, rgba(180,76,255,0.20), transparent 52%),
-                radial-gradient(circle at 82% 80%, rgba(255,59,154,0.16), transparent 55%),
+    background: radial-gradient(circle at 18% 22%, rgba(180,76,255,0.22), transparent 52%),
+                radial-gradient(circle at 82% 80%, rgba(255,59,154,0.18), transparent 55%),
                 var(--bg);
     clip-path: polygon(23px 0, 100% 0, 100% calc(100% - 23px), calc(100% - 23px) 100%, 0 100%, 0 23px);
     display: flex; flex-direction: column; overflow: hidden;
   }
   .inner::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 3px);
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.016) 0 1px, transparent 1px 3px);
   }
   .topbar {
     height: 40px; padding: 0 18px;
     display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid rgba(180,76,255,0.32);
-    background: rgba(16,10,27,0.92);
+    border-bottom: 1px solid rgba(255,59,154,0.34);
+    background: linear-gradient(90deg, rgba(26,14,44,0.96), rgba(14,9,24,0.94));
     cursor: grab;
   }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 13px; letter-spacing: 2px; }
   .brand-pill {
-    font-size: 10px; padding: 2px 9px; letter-spacing: 1px;
-    border: 1px solid rgba(255,59,154,0.6); color: #ffd4ec; background: rgba(255,59,154,0.15);
+    font-size: 10px; padding: 2px 10px; letter-spacing: 1px;
+    border: 1px solid rgba(255,59,154,0.62); color: #ffd4ec; background: rgba(255,59,154,0.16);
     clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
   }
   .winbtns { display: flex; gap: 6px; }
   .winbtn {
-    width: 28px; height: 24px; border: 1px solid rgba(180,76,255,0.4);
-    background: rgba(255,255,255,0.04); color: var(--text); font-weight: 700; cursor: pointer;
+    width: 28px; height: 24px; border: 1px solid rgba(180,76,255,0.45);
+    background: rgba(255,255,255,0.05); color: var(--text); font-weight: 700; cursor: pointer; transition: 0.15s;
   }
   .winbtn:hover { background: rgba(255,59,154,0.35); border-color: var(--pink); }
   .split { flex: 1; display: flex; min-height: 0; padding: 16px 18px; gap: 18px; }
-  .left {
-    width: 39%; display: flex; flex-direction: column; gap: 10px;
-  }
+  .left { width: 39%; display: flex; flex-direction: column; gap: 10px; }
   .holo-frame {
     flex: 1; position: relative;
-    background: linear-gradient(170deg, rgba(180,76,255,0.16), rgba(255,59,154,0.07));
-    border: 1px solid rgba(180,76,255,0.45);
+    background: radial-gradient(circle at 50% 62%, rgba(180,76,255,0.22), rgba(12,8,22,0.92));
+    border: 1px solid rgba(180,76,255,0.5);
     clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
     display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
+    box-shadow: inset 0 0 22px rgba(180,76,255,0.16);
+  }
+  .holo-frame::before {
+    content: ""; position: absolute; top: 8px; left: 8px; width: 16px; height: 16px;
+    border-top: 2px solid var(--pink); border-left: 2px solid var(--pink); pointer-events: none;
+  }
+  .holo-frame::after {
+    content: ""; position: absolute; bottom: 8px; right: 8px; width: 16px; height: 16px;
+    border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan); pointer-events: none;
   }
   .holo-frame video {
     width: 100%; height: 100%; object-fit: contain; cursor: pointer;
-    filter: drop-shadow(0 0 14px rgba(180,76,255,0.5));
+    filter: drop-shadow(0 0 14px rgba(255,59,154,0.48));
   }
   .vid-ctl {
     position: absolute; top: 10px; right: 10px;
     padding: 3px 9px; font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
-    background: rgba(8,6,15,0.82); color: var(--text);
-    border: 1px solid rgba(255,59,154,0.5); cursor: pointer;
+    background: rgba(8,6,15,0.86); color: var(--text);
+    border: 1px solid rgba(255,59,154,0.55); cursor: pointer;
   }
   .subtitle-box {
     min-height: 58px; padding: 10px 12px;
-    background: rgba(18,12,31,0.92);
-    border: 1px solid rgba(180,76,255,0.35);
+    background: rgba(18,12,31,0.94);
+    border: 1px solid rgba(180,76,255,0.4);
     clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-    font-size: 12px; line-height: 1.4; color: #e9dbff;
+    font-size: 12px; line-height: 1.4; color: #ece0ff;
   }
   .right { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .screen { display: none; flex-direction: column; height: 100%; justify-content: space-between; }
   .screen.active { display: flex; }
   h1 {
-    font-size: 20px; font-weight: 800; letter-spacing: 1px;
+    font-size: 19px; font-weight: 800; letter-spacing: 1px;
     background: linear-gradient(90deg, #fff, var(--pink));
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
   .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
-  .field-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #d8c2ff; margin-bottom: 5px; display: block; }
+  .field-label { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; color: #d8c2ff; margin-bottom: 4px; display: block; }
   .input-row { display: flex; gap: 8px; }
   input[type=password], input[type=text] {
-    width: 100%; height: 38px; padding: 0 12px;
-    background: rgba(18,12,31,0.95);
-    border: 1px solid rgba(180,76,255,0.5); color: #fff; font-size: 13px;
+    width: 100%; height: 36px; padding: 0 12px;
+    background: rgba(18,12,31,0.96);
+    border: 1px solid rgba(180,76,255,0.52); color: #fff; font-size: 12.5px;
     outline: none; user-select: text;
     clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   }
   input:focus { border-color: var(--pink); box-shadow: 0 0 12px rgba(255,59,154,0.35); }
+  .resolved-pill {
+    margin-top: 5px; font-size: 11px; color: var(--cyan);
+    font-family: 'Cascadia Code', Consolas, monospace;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .shake { animation: shake 0.35s; border-color: var(--danger) !important; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
   .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .mode-card {
-    padding: 11px 12px; cursor: pointer;
-    background: rgba(18,12,31,0.88);
-    border: 1px solid rgba(180,76,255,0.36);
+    padding: 10px 12px; cursor: pointer;
+    background: rgba(18,12,31,0.9);
+    border: 1px solid rgba(180,76,255,0.38);
     clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
     transition: 0.15s;
   }
   .mode-card.selected {
     border-color: var(--pink);
-    background: linear-gradient(135deg, rgba(180,76,255,0.24), rgba(255,59,154,0.18));
+    background: linear-gradient(135deg, rgba(180,76,255,0.26), rgba(255,59,154,0.2));
     box-shadow: 0 0 16px rgba(255,59,154,0.28);
   }
-  .mode-card strong { display: block; font-size: 12.5px; letter-spacing: 0.7px; }
-  .mode-card span { font-size: 11px; color: var(--muted); }
+  .mode-card strong { display: block; font-size: 12px; letter-spacing: 0.7px; }
+  .mode-card span { font-size: 10.5px; color: var(--muted); }
   .hw-box {
-    padding: 9px 12px;
-    background: rgba(10,7,18,0.92);
-    border: 1px solid rgba(180,76,255,0.34);
-    font-size: 11.5px; color: #dcc8ff;
-    min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 12px;
+    background: rgba(10,7,18,0.94);
+    border: 1px solid rgba(180,76,255,0.36);
+    font-size: 11px; color: #dcc8ff;
+    min-height: 38px; display: flex; align-items: center;
   }
   .hw-box.warn { border-color: var(--danger); color: #ffbfd0; }
   .btn {
-    height: 40px; padding: 0 18px;
+    height: 38px; padding: 0 18px;
     border: 1px solid var(--pink);
     background: linear-gradient(90deg, var(--purple), var(--pink));
     color: #fff; font-weight: 800; font-size: 12px; letter-spacing: 1.2px;
     cursor: pointer; transition: 0.15s;
     clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
   }
-  .btn:hover:not(:disabled) { box-shadow: 0 0 18px rgba(255,59,154,0.65); transform: translateY(-1px); }
-  .btn.ghost { background: rgba(180,76,255,0.16); border-color: rgba(180,76,255,0.55); }
+  .btn:hover:not(:disabled) { box-shadow: 0 0 18px rgba(255,59,154,0.68); transform: translateY(-1px); }
+  .btn.ghost { background: rgba(180,76,255,0.18); border-color: rgba(180,76,255,0.6); }
   .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .err-msg { color: #ff82a5; font-size: 11.5px; min-height: 16px; }
-  .pct-row { display: flex; justify-content: space-between; align-items: flex-end; }
-  .big-pct { font-size: 32px; font-weight: 900; color: var(--pink); text-shadow: 0 0 14px rgba(255,59,154,0.55); line-height: 1; }
-  .speed { font-size: 11.5px; color: var(--cyan); font-family: Consolas, monospace; }
+  .err-msg { color: #ff82a5; font-size: 11px; min-height: 15px; }
+  .pct-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+  .big-pct { font-size: 32px; font-weight: 900; color: var(--pink); text-shadow: 0 0 14px rgba(255,59,154,0.58); line-height: 1; }
+  .speed { font-size: 11.5px; color: var(--cyan); font-family: 'Cascadia Code', Consolas, monospace; text-align: right; }
   .bar-track {
     height: 16px; padding: 2px; margin: 10px 0;
     background: rgba(255,255,255,0.06);
@@ -154,34 +168,35 @@
     height: 100%; width: 0%;
     background: repeating-linear-gradient(-55deg, var(--purple), var(--purple) 12px, var(--pink) 12px, var(--pink) 24px);
     background-size: 34px 34px;
-    animation: stripes 0.9s linear infinite;
-    box-shadow: 0 0 14px rgba(255,59,154,0.7);
+    animation: stripes 0.85s linear infinite;
+    box-shadow: 0 0 16px rgba(255,59,154,0.72);
     transition: width 0.25s ease;
   }
   @keyframes stripes { from{background-position:0 0} to{background-position:34px 0} }
   .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
   .step-pill {
     text-align: center; font-size: 10px; font-weight: 700; padding: 5px 4px;
-    border: 1px solid rgba(180,76,255,0.28); color: var(--muted);
-    background: rgba(18,12,31,0.7);
+    border: 1px solid rgba(180,76,255,0.3); color: var(--muted);
+    background: rgba(18,12,31,0.75);
   }
   .step-pill.active { border-color: var(--pink); color: #fff; background: rgba(255,59,154,0.22); }
-  .step-pill.done { border-color: #2effb5; color: #aefce0; background: rgba(46,255,181,0.12); }
+  .step-pill.done { border-color: var(--ok); color: #b5ffe4; background: rgba(56,255,184,0.12); }
   .terminal {
-    height: 165px; padding: 10px 12px;
-    background: rgba(5,3,10,0.95);
-    border: 1px solid rgba(180,76,255,0.4);
+    position: relative; height: 152px; padding: 10px 12px;
+    background: rgba(5,3,10,0.96);
+    border: 1px solid rgba(180,76,255,0.45);
     clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
     font-family: 'Cascadia Code', Consolas, monospace;
-    font-size: 11px; line-height: 1.45; color: #dfbfff;
-    overflow: hidden;
+    font-size: 11px; line-height: 1.44; color: #e2c8ff; overflow: hidden;
   }
   .terminal div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cursor::after { content: "▌"; color: var(--pink); animation: blink 0.8s infinite; }
   @keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+  .err-actions { display: none; gap: 8px; margin-top: 8px; }
+  .err-actions.show { display: flex; }
   .done-card {
-    padding: 16px; border: 1px solid rgba(46,255,181,0.5);
-    background: rgba(46,255,181,0.08);
+    padding: 16px; border: 1px solid rgba(56,255,184,0.55);
+    background: rgba(56,255,184,0.08);
     clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
     display: flex; flex-direction: column; gap: 8px;
   }
@@ -208,7 +223,7 @@
           <button class="vid-ctl" id="replayBtn">REPETIR VOZ</button>
         </div>
         <div class="subtitle-box" id="subtitleBox">
-          Ingresa tu clave de acceso y elige si deseas instalarme en esta computadora o en un dispositivo USB.
+          Ingresa tu clave de acceso y elige donde crear la carpeta Cora (en esta PC o en tu USB).
         </div>
       </section>
 
@@ -217,7 +232,7 @@
         <div class="screen active" id="scrSetup">
           <div>
             <h1>DESPLIEGUE SEGURO DE CORA</h1>
-            <p class="sub">Descarga oficial desde GitHub, VS Code, llama.cpp y Qwen3-4B con bloqueo por hardware.</p>
+            <p class="sub">Todo se instala ordenado dentro de una sola carpeta Cora, portable y movible.</p>
           </div>
 
           <div>
@@ -230,21 +245,22 @@
             <div class="modes">
               <div class="mode-card selected" id="modePc">
                 <strong>COMPUTADORA (PC)</strong>
-                <span>Solo corre en este equipo (UUID + placa).</span>
+                <span>Mueve la carpeta Cora donde quieras en este equipo.</span>
               </div>
               <div class="mode-card" id="modeUsb">
                 <strong>USB / DISCO PORTABLE</strong>
-                <span>Solo corre dentro de este USB fisico.</span>
+                <span>Mueve la carpeta Cora dentro de este USB fisico.</span>
               </div>
             </div>
           </div>
 
           <div>
-            <span class="field-label">CARPETA DE INSTALACION</span>
+            <span class="field-label">UBICACION BASE (SE CREARA AUTOMATICAMENTE LA CARPETA CORA)</span>
             <div class="input-row">
-              <input type="text" id="destInput" value="C:\Cora">
-              <button class="btn ghost" id="pickBtn" style="flex-shrink:0">EXAMINAR</button>
+              <input type="text" id="destInput" value="C:\Users\Public">
+              <button class="btn ghost" id="pickBtn" style="flex-shrink:0; height:36px;">EXAMINAR</button>
             </div>
+            <div class="resolved-pill" id="resolvedPill">Carpeta final: C:\Users\Public\Cora</div>
           </div>
 
           <div class="hw-box" id="hwBox">
@@ -283,6 +299,10 @@
             <div class="terminal" id="termBox">
               <div class="cursor">&gt; Inicializando instalador nativo Rust...</div>
             </div>
+            <div class="err-actions" id="errActions">
+              <button class="btn" id="retryBtn" style="flex:1">REINTENTAR / REANUDAR</button>
+              <button class="btn ghost" id="backBtn">VOLVER</button>
+            </div>
           </div>
         </div>
 
@@ -290,13 +310,13 @@
         <div class="screen" id="scrDone">
           <div>
             <h1>INSTALACION COMPLETADA (100%)</h1>
-            <p class="sub">Sistema completo descargado, configurado y protegido sin archivos .bat.</p>
+            <p class="sub">Todo quedo organizado dentro de la carpeta Cora y protegido por hardware.</p>
           </div>
 
           <div class="done-card">
-            <strong style="color:#aefce0">Cora.exe + licencia.enc listos</strong>
+            <strong style="color:#b5ffe4">Cora.exe + licencia.enc listos</strong>
             <div style="font-size:12px" id="doneSummary">Dispositivo vinculado correctamente.</div>
-            <div style="font-size:11.5px; color:var(--muted)" id="donePath">Ruta: C:\Cora</div>
+            <div style="font-size:11.5px; color:var(--cyan); font-family:Consolas,monospace;" id="donePath">Ruta: C:\Cora\Cora.exe</div>
           </div>
 
           <div class="input-row">
@@ -312,10 +332,13 @@
 <script>
 const post = (obj) => window.ipc.postMessage(JSON.stringify(obj));
 const vid = document.getElementById('avatarVid');
+const stepLabels = ['1. REPO', '2. VSCODE', '3. LLAMA', '4. QWEN', '5. CIFRADO'];
 let currentVideo = '01_bienvenida.webm';
 let selectedMode = 'pc';
 let hwAllowed = true;
-let installedDest = 'C:\\Cora';
+let installedDest = 'C:\\Users\\Public\\Cora';
+let lastPassword = '';
+let lastRawDest = 'C:\\Users\\Public';
 
 function playVideo(name) {
   if (currentVideo === name) return;
@@ -325,13 +348,10 @@ function playVideo(name) {
   vid.play().catch(() => {});
 }
 document.getElementById('replayBtn').onclick = () => {
-  vid.currentTime = 0;
-  vid.muted = false;
+  vid.currentTime = 0; vid.muted = false;
   vid.play().catch(() => {});
 };
-vid.addEventListener('ended', () => {
-  vid.muted = true;
-});
+vid.addEventListener('ended', () => { vid.muted = true; });
 
 document.getElementById('dragBar').addEventListener('mousedown', (e) => {
   if (e.target.tagName !== 'BUTTON') post({ action: 'drag' });
@@ -354,26 +374,39 @@ document.getElementById('modeUsb').onclick = () => {
   inspectTarget();
 };
 document.getElementById('pickBtn').onclick = () => post({ action: 'pick_folder' });
-document.getElementById('destInput').addEventListener('change', inspectTarget);
+document.getElementById('destInput').addEventListener('input', inspectTarget);
 
 function inspectTarget() {
   const dest = document.getElementById('destInput').value.trim();
   post({ action: 'inspect_target', dest, mode: selectedMode });
 }
 
+function beginInstall() {
+  document.getElementById('errActions').classList.remove('show');
+  post({ action: 'start_install', password: lastPassword, dest: lastRawDest, mode: selectedMode });
+}
+
 document.getElementById('startBtn').onclick = () => {
   const pw = document.getElementById('pwInput').value;
   const dest = document.getElementById('destInput').value.trim();
   if (!dest) {
-    document.getElementById('setupErr').textContent = 'Indica una carpeta de destino.';
+    document.getElementById('setupErr').textContent = 'Indica una ubicacion base.';
     return;
   }
   if (!hwAllowed) {
     document.getElementById('setupErr').textContent = 'Para modo USB debes elegir una unidad USB/externa removible.';
     return;
   }
-  installedDest = dest;
-  post({ action: 'start_install', password: pw, dest, mode: selectedMode });
+  lastPassword = pw;
+  lastRawDest = dest;
+  beginInstall();
+};
+
+document.getElementById('retryBtn').onclick = beginInstall;
+document.getElementById('backBtn').onclick = () => {
+  document.getElementById('scrInstall').classList.remove('active');
+  document.getElementById('scrSetup').classList.add('active');
+  playVideo('01_bienvenida.webm');
 };
 
 window.onFolderPicked = (p) => {
@@ -386,6 +419,10 @@ window.onFolderPicked = (p) => {
 window.onInspectResult = (res) => {
   const box = document.getElementById('hwBox');
   const txt = document.getElementById('hwText');
+  if (res.resolved_dest) {
+    installedDest = res.resolved_dest;
+    document.getElementById('resolvedPill').textContent = 'Carpeta final: ' + res.resolved_dest;
+  }
   if (!res.ok) {
     box.classList.add('warn');
     txt.textContent = res.error;
@@ -419,19 +456,21 @@ function typeCodeLine(line) {
   const div = document.createElement('div');
   div.className = 'cursor';
   termBox.appendChild(div);
-  while (termBox.children.length > 8) termBox.removeChild(termBox.firstChild);
+  while (termBox.children.length > 7) termBox.removeChild(termBox.firstChild);
   let i = 0;
   const iv = setInterval(() => {
     div.textContent = line.slice(0, ++i);
     if (i >= line.length) clearInterval(iv);
-  }, 14);
+  }, 12);
 }
 
 window.onInstallEvent = (ev) => {
+  if (ev.resolved_dest) installedDest = ev.resolved_dest;
   if (ev.screen === 'progress') {
     document.getElementById('scrSetup').classList.remove('active');
     document.getElementById('scrDone').classList.remove('active');
     document.getElementById('scrInstall').classList.add('active');
+    document.getElementById('errActions').classList.remove('show');
     playVideo(ev.video);
     document.getElementById('subtitleBox').textContent = ev.subtitle;
     document.getElementById('instTitle').textContent = ev.title;
@@ -441,8 +480,10 @@ window.onInstallEvent = (ev) => {
     document.getElementById('instSpeed').textContent = ev.speed;
     for (let s = 1; s <= 5; s++) {
       const el = document.getElementById('st' + s);
-      el.classList.toggle('done', s < ev.stage);
+      const done = s < ev.stage;
+      el.classList.toggle('done', done);
       el.classList.toggle('active', s === ev.stage);
+      el.textContent = (done ? '✓ ' : '') + stepLabels[s - 1];
     }
     if (ev.code_line) typeCodeLine(ev.code_line);
   } else if (ev.screen === 'done') {
@@ -455,12 +496,13 @@ window.onInstallEvent = (ev) => {
   } else if (ev.screen === 'error') {
     document.getElementById('instTitle').textContent = 'ERROR EN INSTALACION';
     document.getElementById('instDetail').textContent = ev.detail;
-    document.getElementById('subtitleBox').textContent = 'Ocurrio un problema: ' + ev.detail;
+    document.getElementById('subtitleBox').textContent = 'Se detuvo la instalacion: ' + ev.detail + ' Puedes reanudar sin perder lo descargado.';
+    document.getElementById('errActions').classList.add('show');
     typeCodeLine('> [ERROR] ' + ev.detail);
   }
 };
 
-window.addEventListener('DOMContentLoaded', () => setTimeout(inspectTarget, 250));
+window.addEventListener('DOMContentLoaded', () => setTimeout(inspectTarget, 220));
 </script>
 </body>
 </html>

@@ -14,7 +14,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use zip::ZipArchive;
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const EXT_VERSION: &str = "1.0.3";
@@ -209,14 +210,108 @@ pub fn repair_portable_extensions(ext_dir: &Path) -> Result<()> {
 
 fn encode_file_uri_path(win_path: &str) -> String {
     let slash = win_path.replace('\\', "/");
-    let mut out = String::with_capacity(slash.len() + 8);
-    for ch in slash.chars() {
+    let mut chars = slash.chars();
+    let mut out = String::with_capacity(slash.len() + 16);
+    if let (Some(drive), Some(':')) = (chars.next(), chars.next()) {
+        out.push(drive.to_ascii_lowercase());
+        out.push_str("%3A");
+    } else {
+        return slash.replace('%', "%25").replace(' ', "%20").replace('#', "%23").replace('?', "%3F");
+    }
+    for ch in chars {
         match ch {
+            '%' => out.push_str("%25"),
             ' ' => out.push_str("%20"),
+            '#' => out.push_str("%23"),
+            '?' => out.push_str("%3F"),
             _ => out.push(ch),
         }
     }
     out
+}
+
+pub fn install_vsix_native(vsix_path: &Path, ext_dir: &Path) -> Result<()> {
+    let target_rel = format!("usb-local.cora-local-{EXT_VERSION}");
+    let target_dir = ext_dir.join(&target_rel);
+
+    if let Ok(rd) = fs::read_dir(ext_dir) {
+        for ent in rd.flatten() {
+            let name = ent.file_name().to_string_lossy().to_string();
+            if name.starts_with("usb-local.cora-local-") && ent.path().is_dir() {
+                let _ = fs::remove_dir_all(ent.path());
+            }
+        }
+    }
+    fs::create_dir_all(&target_dir)?;
+
+    let file = File::open(vsix_path).with_context(|| format!("Abriendo {}", vsix_path.display()))?;
+    let mut archive = ZipArchive::new(file).context("Leyendo paquete VSIX como ZIP")?;
+    for i in 0..archive.len() {
+        let mut entry = archive.by_index(i)?;
+        let Some(enclosed) = entry.enclosed_name() else {
+            continue;
+        };
+        let rel_str = enclosed.to_string_lossy().replace('\\', "/");
+        let out_rel = if rel_str == "extension.vsixmanifest" {
+            PathBuf::from(".vsixmanifest")
+        } else if let Some(sub) = rel_str.strip_prefix("extension/") {
+            if sub.is_empty() || entry.is_dir() {
+                continue;
+            }
+            PathBuf::from(sub.replace('/', "\\"))
+        } else {
+            continue;
+        };
+
+        let out_path = target_dir.join(out_rel);
+        if let Some(parent) = out_path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let mut out = File::create(&out_path)?;
+        std::io::copy(&mut entry, &mut out)?;
+    }
+
+    let manifest = ext_dir.join("extensions.json");
+    let mut entries: Vec<Value> = if manifest.is_file() {
+        let raw = fs::read_to_string(&manifest).unwrap_or_default();
+        let clean = raw.trim_start_matches('\u{feff}').trim();
+        if clean.is_empty() {
+            Vec::new()
+        } else {
+            serde_json::from_str(clean).unwrap_or_default()
+        }
+    } else {
+        Vec::new()
+    };
+
+    entries.retain(|e| {
+        e.pointer("/identifier/id")
+            .and_then(|v| v.as_str())
+            .map(|id| !id.eq_ignore_ascii_case("usb-local.cora-local"))
+            .unwrap_or(true)
+    });
+
+    let ts = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
+
+    entries.push(json!({
+        "identifier": { "id": "usb-local.cora-local" },
+        "version": EXT_VERSION,
+        "relativeLocation": target_rel,
+        "metadata": {
+            "isApplicationScoped": false,
+            "isMachineScoped": false,
+            "isBuiltin": false,
+            "installedTimestamp": ts,
+            "pinned": true,
+            "source": "vsix"
+        }
+    }));
+
+    write_utf8_no_bom(&manifest, &serde_json::to_string(&entries)?)?;
+    repair_portable_extensions(ext_dir)
 }
 
 pub fn ensure_extension_installed(root: &Path) -> Result<()> {
@@ -232,35 +327,13 @@ pub fn ensure_extension_installed(root: &Path) -> Result<()> {
         .join(format!("usb-local.cora-local-{EXT_VERSION}"))
         .join("package.json");
     if !expected_pkg.is_file() {
-        if let Ok(rd) = fs::read_dir(&ext_dir) {
-            for ent in rd.flatten() {
-                let name = ent.file_name().to_string_lossy().to_string();
-                if name.starts_with("usb-local.cora-local-") && ent.path().is_dir() {
-                    let _ = fs::remove_dir_all(ent.path());
-                }
-            }
-        }
-        let code_cmd = root.join("VSCode").join("bin").join("code.cmd");
         let vsix = root
             .join("cora")
             .join(format!("cora-local-{EXT_VERSION}.vsix"));
         if !vsix.is_file() {
             return Err(anyhow!("Falta el paquete {}", vsix.display()));
         }
-        let status = Command::new("cmd")
-            .args(["/C", &code_cmd.to_string_lossy()])
-            .arg(format!("--user-data-dir={}", user_data.display()))
-            .arg(format!("--extensions-dir={}", ext_dir.display()))
-            .arg("--install-extension")
-            .arg(&vsix)
-            .creation_flags(CREATE_NO_WINDOW)
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-            .context("Ejecutando instalador de extension VS Code")?;
-        if !status.success() {
-            return Err(anyhow!("No se pudo instalar la extension Cora {EXT_VERSION}."));
-        }
+        install_vsix_native(&vsix, &ext_dir)?;
     }
     repair_portable_extensions(&ext_dir)
 }
