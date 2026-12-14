@@ -1,0 +1,9 @@
+body { max-width: 900px; margin: 20px auto; padding: 0 18px; color: var(--vscode-editor-foreground); background: var(--vscode-editor-background); font-family: var(--vscode-font-family); }
+h1 { font-size: 24px; } small { font-size: 13px; color: var(--vscode-descriptionForeground); }
+p { line-height: 1.5; color: var(--vscode-descriptionForeground); }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+button { padding: 8px 12px; border: 0; border-radius: 4px; cursor: pointer; color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+button:disabled { opacity: .5; cursor: default; }
+textarea { display: block; width: 100%; box-sizing: border-box; padding: 10px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, #777); font: inherit; }
+article { margin: 16px 0; padding: 12px; border: 1px solid var(--vscode-panel-border, #555); border-radius: 6px; }
+pre { font-family: var(--vscode-editor-font-family); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }

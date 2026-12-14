@@ -1,0 +1,14 @@
+target/
+dist/
+embedded/
+*.log
+*.out.log
+*.err.log
+sesion.json
+chatLanguageModels.json
+licencia.enc
+.env
+.env.*
+*.key
+*.pem
+*.part

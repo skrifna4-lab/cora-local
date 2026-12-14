@@ -1,0 +1,7 @@
+{
+  "puerto": 8080,
+  "tokens_contexto": 16384,
+  "tokens_respuesta": 1024,
+  "modelo_preferido": "Qwen3-4B-Q4_K_M.gguf",
+  "modelo_preferido_bytes": 2497280256
+}

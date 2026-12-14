@@ -1,0 +1,21 @@
+{
+  "name": "cora-local",
+  "displayName": "Cora local USB",
+  "description": "Abre el Chat integrado con Cora y conserva el panel local de respaldo.",
+  "version": "1.0.3",
+  "publisher": "usb-local",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "commands": [
+      { "command": "cora.abrir", "title": "Cora: Abrir Chat integrado" },
+      { "command": "cora.panel", "title": "Cora: Abrir panel local de respaldo" },
+      { "command": "cora.contexto", "title": "Cora: Editar contexto del USB" },
+      { "command": "cora.estado", "title": "Cora: Comprobar estado de IA local" }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/cora-crypto",
+    "crates/cora-guard",
+    "crates/cora-installer",
+]

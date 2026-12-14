@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Cora // Control</title>
+<style>
+  :root {
+    --bg: #09070f;
+    --panel: #130e1e;
+    --purple: #b44cff;
+    --pink: #ff3b9a;
+    --cyan: #4deeea;
+    --text: #f3eaff;
+    --muted: #a694c7;
+    --danger: #ff335c;
+  }
+  * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: transparent;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: var(--text);
+  }
+  .shell {
+    position: relative;
+    width: 100%; height: 100%;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--purple), var(--pink) 55%, #6d28d9);
+    clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  }
+  .inner {
+    position: relative;
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 18% 25%, rgba(180,76,255,0.18), transparent 55%),
+                radial-gradient(circle at 85% 80%, rgba(255,59,154,0.16), transparent 55%),
+                var(--bg);
+    clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .inner::after {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px);
+  }
+  .topbar {
+    height: 36px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px;
+    border-bottom: 1px solid rgba(180,76,255,0.28);
+    background: rgba(19,14,30,0.9);
+    cursor: grab;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+    color: var(--text);
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--purple);
+    box-shadow: 0 0 10px var(--pink);
+    animation: pulse 1.3s infinite ease-in-out;
+  }
+  .dot.active { background: #2effb5; box-shadow: 0 0 10px #2effb5; animation: none; }
+  .dot.stopped { background: #8c7ca8; box-shadow: none; animation: none; }
+  .dot.blocked, .dot.error { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .top-right { display: flex; align-items: center; gap: 8px; }
+  .badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+    padding: 2px 8px;
+    border: 1px solid rgba(255,59,154,0.55);
+    color: #ffd3ea;
+    background: rgba(255,59,154,0.14);
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  }
+  .winbtn {
+    width: 24px; height: 22px; border: 1px solid rgba(180,76,255,0.35);
+    background: rgba(255,255,255,0.04); color: var(--text);
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: 0.15s;
+  }
+  .winbtn:hover { background: rgba(255,59,154,0.32); border-color: var(--pink); }
+  .body {
+    flex: 1; display: flex; padding: 12px 14px; gap: 14px; min-height: 0;
+  }
+  .avatar-col {
+    width: 36%;
+    position: relative;
+    background: linear-gradient(160deg, rgba(180,76,255,0.14), rgba(255,59,154,0.08));
+    border: 1px solid rgba(180,76,255,0.38);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    overflow: hidden;
+  }
+  .avatar-col video {
+    width: 100%; height: 100%; object-fit: contain; cursor: pointer;
+    filter: drop-shadow(0 0 10px rgba(180,76,255,0.45));
+  }
+  .mute-pill {
+    position: absolute; top: 6px; right: 6px;
+    font-size: 10px; padding: 2px 6px;
+    background: rgba(9,7,15,0.78); color: var(--muted);
+    border: 1px solid rgba(180,76,255,0.4); cursor: pointer;
+  }
+  .ctrl-col {
+    flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-width: 0;
+  }
+  .phase-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  }
+  .phase {
+    font-size: 13px; font-weight: 800; letter-spacing: 1px;
+    background: linear-gradient(90deg, #fff, var(--pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .pct { font-size: 20px; font-weight: 800; color: var(--pink); text-shadow: 0 0 10px rgba(255,59,154,0.5); }
+  .msg { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .bar-track {
+    height: 12px; width: 100%; margin: 8px 0;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(180,76,255,0.45);
+    padding: 2px;
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  }
+  .bar-fill {
+    height: 100%; width: 0%;
+    background: repeating-linear-gradient(
+      -55deg,
+      var(--purple),
+      var(--purple) 10px,
+      var(--pink) 10px,
+      var(--pink) 20px
+    );
+    background-size: 28px 28px;
+    animation: stripes 1s linear infinite;
+    box-shadow: 0 0 12px rgba(255,59,154,0.65);
+    transition: width 0.35s ease;
+  }
+  @keyframes stripes { from { background-position: 0 0; } to { background-position: 28px 0; } }
+  .term {
+    height: 76px;
+    background: rgba(6,4,11,0.88);
+    border: 1px solid rgba(180,76,255,0.28);
+    padding: 6px 8px;
+    font-family: 'Cascadia Code', Consolas, monospace;
+    font-size: 10.5px; line-height: 1.38;
+    color: #d8bfff;
+    overflow: hidden;
+  }
+  .term div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .actions {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px;
+  }
+  .btn {
+    height: 30px; border: 1px solid rgba(180,76,255,0.5);
+    background: rgba(180,76,255,0.14);
+    color: var(--text); font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px;
+    cursor: pointer; transition: 0.15s;
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  }
+  .btn:hover:not(:disabled) {
+    background: linear-gradient(90deg, var(--purple), var(--pink));
+    border-color: #fff; box-shadow: 0 0 12px rgba(255,59,154,0.55);
+  }
+  .btn.danger { border-color: rgba(255,59,154,0.65); background: rgba(255,59,154,0.16); }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .blocked-banner {
+    display: none; position: absolute; inset: 36px 0 0 0;
+    background: rgba(16,4,14,0.95);
+    z-index: 20; padding: 20px;
+    flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px;
+  }
+  .blocked-banner.show { display: flex; }
+  .blocked-banner h2 { color: var(--danger); font-size: 16px; letter-spacing: 1px; }
+  .blocked-banner p { color: #f6c2d2; font-size: 12px; max-width: 440px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="inner">
+    <header class="topbar" id="dragBar">
+      <div class="brand"><span class="dot" id="dot"></span><span>CORA // CONTROL</span></div>
+      <div class="top-right">
+        <span class="badge" id="lockBadge">VERIFICANDO</span>
+        <button class="winbtn" id="minBtn" title="Ocultar">_</button>
+        <button class="winbtn" id="closeBtn" title="Apagar y salir">×</button>
+      </div>
+    </header>
+
+    <main class="body">
+      <section class="avatar-col">
+        <video id="avatarVid" src="/video/hud.webm" autoplay playsinline></video>
+        <button class="mute-pill" id="muteBtn">VOZ</button>
+      </section>
+
+      <section class="ctrl-col">
+        <div>
+          <div class="phase-row">
+            <div class="phase" id="phase">INICIALIZANDO</div>
+            <div class="pct" id="pct">0%</div>
+          </div>
+          <div class="msg" id="msg">Comprobando licencia de hardware...</div>
+          <div class="bar-track"><div class="bar-fill" id="bar"></div></div>
+        </div>
+
+        <div class="term" id="term">
+          <div>&gt; Cora Guard v1.0.3 · modo nativo sin scripts</div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="btnStart">INICIAR</button>
+          <button class="btn" id="btnCode">VS CODE</button>
+          <button class="btn" id="btnHide">OCULTAR</button>
+          <button class="btn danger" id="btnStop">APAGAR</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="blocked-banner" id="blockedBanner">
+      <h2>ACCESO DENEGADO · LICENCIA NO VALIDA</h2>
+      <p id="blockedDetail">Esta copia de Cora esta vinculada criptograficamente a otro dispositivo o USB.</p>
+      <button class="btn danger" style="width:140px" id="btnBlockedExit">SALIR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const post = (action) => window.ipc.postMessage(JSON.stringify({ action }));
+const vid = document.getElementById('avatarVid');
+const muteBtn = document.getElementById('muteBtn');
+
+vid.addEventListener('ended', () => {
+  vid.muted = true;
+  muteBtn.textContent = 'REPETIR';
+  vid.play().catch(() => {});
+});
+vid.addEventListener('click', () => {
+  vid.currentTime = 0;
+  vid.muted = false;
+  muteBtn.textContent = 'VOZ';
+  vid.play().catch(() => {});
+});
+muteBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (vid.muted) {
+    vid.currentTime = 0;
+    vid.muted = false;
+    muteBtn.textContent = 'VOZ';
+    vid.play().catch(() => {});
+  } else {
+    vid.muted = true;
+    muteBtn.textContent = 'MUDO';
+  }
+});
+
+document.getElementById('dragBar').addEventListener('mousedown', (e) => {
+  if (e.target.tagName !== 'BUTTON') post('drag');
+});
+document.getElementById('minBtn').onclick = () => post('minimize');
+document.getElementById('btnHide').onclick = () => post('minimize');
+document.getElementById('closeBtn').onclick = () => post('close');
+document.getElementById('btnBlockedExit').onclick = () => post('close');
+document.getElementById('btnStart').onclick = () => post('start');
+document.getElementById('btnCode').onclick = () => post('open_vscode');
+document.getElementById('btnStop').onclick = () => post('stop_ai');
+
+const term = document.getElementById('term');
+function pushLog(line) {
+  if (!line) return;
+  const d = document.createElement('div');
+  d.textContent = line;
+  term.appendChild(d);
+  while (term.children.length > 5) term.removeChild(term.firstChild);
+}
+
+window.updateHud = (ev) => {
+  document.getElementById('phase').textContent = ev.phase;
+  document.getElementById('pct').textContent = ev.percent + '%';
+  document.getElementById('bar').style.width = ev.percent + '%';
+  document.getElementById('msg').textContent = ev.message;
+  document.getElementById('lockBadge').textContent = ev.lock_badge;
+  const dot = document.getElementById('dot');
+  dot.className = 'dot ' + ev.status;
+  if (ev.log) pushLog(ev.log);
+
+  const blocked = ev.status === 'blocked';
+  document.getElementById('blockedBanner').classList.toggle('show', blocked);
+  if (blocked) document.getElementById('blockedDetail').textContent = ev.message;
+
+  const isLoading = ev.status === 'loading';
+  const isActive = ev.status === 'active';
+  document.getElementById('btnStart').disabled = isLoading || blocked;
+  document.getElementById('btnStart').textContent = isActive ? 'REINICIAR' : 'INICIAR';
+  document.getElementById('btnCode').disabled = !isActive || blocked;
+  document.getElementById('btnStop').disabled = (!isActive && !isLoading) || blocked;
+};
+</script>
+</body>
+</html>
